@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>Kuis ANBK-like - Kewirausahaan di Era Digital</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  :root{
+    --bg:#f3f6fb; --card:#fff; --text:#0f172a; --muted:#64748b; --primary:#1d4ed8; --border:#e2e8f0;
+    --danger:#b91c1c; --ok:#166534; --warn:#92400e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(90deg,#0b3aa4,#1d4ed8);color:#fff;padding:14px 14px}
+  header .title{font-size:16px;font-weight:800;margin:0}
+  header .sub{margin:2px 0 0 0;font-size:12px;opacity:.95}
+  .wrap{max-width:980px;margin:0 auto;padding:12px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 1px 0 rgba(15,23,42,.03)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+  input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:14px;background:#fff;font-size:14px}
+  .btn{border:1px solid var(--border);background:#fff;border-radius:14px;padding:11px 14px;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 10px;font-weight:700}
+  .pill small{font-weight:600;color:var(--muted)}
+  .topbar{position:sticky;top:0;z-index:20;margin:0 auto;border-radius:16px}
+  .topbarInner{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;background:rgba(243,246,251,.85);backdrop-filter: blur(10px);border:1px solid var(--border);border-radius:16px}
+  .meta{font-size:12px;color:var(--muted)}
+  .qTitle{margin:10px 0 0 0;font-size:16px;line-height:1.35}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:14px;margin-top:10px;background:#fff;cursor:pointer}
+  .opt:hover{border-color:#cbd5e1}
+  .opt .key{min-width:28px;height:28px;border-radius:10px;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#1e3a8a}
+  .opt.selected{border-color:rgba(29,78,216,.45);box-shadow:0 0 0 3px rgba(29,78,216,.10)}
+  .footerBar{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .hint{font-size:12px;color:var(--muted)}
+  .result h3{margin:0}
+  details{margin-top:10px}
+  .ok{color:var(--ok)}
+  .bad{color:var(--danger)}
+  .warn{color:var(--warn)}
+  .anbkBox{border:1px dashed #cbd5e1;border-radius:14px;padding:10px;background:#fbfdff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="title">Kewirausahaan di Era Digital</div>
+    <div class="sub">Latihan CBT • Mode ANBK-like • Login Nama & NIM</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- SETUP / LOGIN -->
+  <div class="card" id="setup">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div style="font-weight:900;font-size:16px">Login Peserta</div>
+        <div class="meta">Isi data peserta, pilih modul, lalu klik <b>Mulai</b>.</div>
+      </div>
+      <div class="pill" title="Durasi">
+        ⏱️ <span id="durLabel">90:00</span> <small>default</small>
+      </div>
+    </div>
+
+    <div style="height:10px"></div>
+    <div class="grid2">
+      <div>
+        <label>Nama Mahasiswa</label>
+        <input id="nameInput" placeholder="Contoh: Budi Santoso" />
+      </div>
+      <div>
+        <label>NIM</label>
+        <input id="nimInput" placeholder="Contoh: 23xxxxxxx" />
+      </div>
+    </div>
+
+    <div style="height:10px"></div>
+    <div class="grid2">
+      <div>
+        <label>Pilih Modul</label>
+        <select id="moduleSelect"></select>
+      </div>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:1;min-width:120px">
+          <label>Jumlah soal</label>
+          <input id="countInput" type="number" min="1" value="10" />
+        </div>
+        <div style="flex:1;min-width:120px">
+          <label>Durasi (menit)</label>
+          <input id="minutesInput" type="number" min="1" value="90" />
+        </div>
+      </div>
+    </div>
+
+    <div style="height:10px"></div>
+    <div class="row">
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="showExp" checked /> Tampilkan pembahasan setelah selesai</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="shuffleO" /> Acak opsi A–D</label>
+      <span class="hint">Soal <b>acak otomatis per NIM</b> (tidak perlu centang).</span>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="anbkBox">
+      <div class="row" style="justify-content:space-between">
+        <div class="meta">
+          <b>Mode CBT aktif:</b> setelah klik <b>Berikutnya</b>, kamu <b>tidak bisa kembali</b> ke soal sebelumnya.
+        </div>
+        <button class="btn primary" id="startBtn">Mulai</button>
+      </div>
+      <div class="hint" id="bankInfo" style="margin-top:8px">Memuat bank soal…</div>
+    </div>
+
+    <div class="hint" style="margin-top:10px">
+      Rekap nilai otomatis: aktif jika kamu sudah mengisi <b>SHEETS_WEBAPP_URL</b> di kode (lihat README_SETUP).
+    </div>
+  </div>
+
+  <!-- QUIZ UI -->
+  <div id="quiz" style="display:none">
+    <div class="topbar">
+      <div class="topbarInner">
+        <div>
+          <div style="font-weight:900" id="statusLine">Sedang mengerjakan…</div>
+          <div class="meta"><span id="whoLine"></span> • <span id="modLine"></span> • Soal <b id="posLine"></b></div>
+        </div>
+        <div class="row">
+          <div class="pill">⏱️ <span id="timer">90:00</span></div>
+          <button class="btn" id="quitBtn" title="Kembali ke halaman awal (jawaban tidak dikirim)">Keluar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="meta" id="qMeta"></div>
+      <div class="qTitle" id="qText"></div>
+      <div id="opts"></div>
+
+      <div class="footerBar">
+        <div class="hint" id="cbtHint">CBT: tombol <b>Sebelumnya</b> nonaktif.</div>
+        <div class="row">
+          <button class="btn" id="nextBtn" disabled>Berikutnya</button>
+          <button class="btn danger" id="finishBtn" style="display:none" disabled>Selesai</button>
+        </div>
+      </div>
+
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+</div>
+
+<script id="embeddedCsv" type="text/plain">
+module,question,A,B,C,D,answer,explanation
+Modul 01,Yang termasuk kebutuhan primer adalah ....,"pakaian, makanan-minuman, tempat tinggal","pakaian, kendaraan, perhiasan","makanan-minuman, liburan, hiburan","tempat tinggal, gadget, jasa streaming",A,
+Modul 01,Kebutuhan tersier dipenuhi terutama karena ....,wajib dan mendasar,gengsi/kenikmatan tambahan,tidak dapat ditunda sama sekali,hanya terkait kesehatan,B,
+Modul 01,Perdagangan disebut sebagai cikal bakal konsep kewirausahaan karena ....,kewirausahaan selalu dimulai dari investasi pasar modal,muncul aktivitas memenuhi kebutuhan orang lain melalui pertukaran barang/jasa,kewirausahaan hanya terjadi di era digital,kewirausahaan baru ada setelah internet ditemukan,B,
+Modul 01,Internet dan fitur web banyak dipilih sebagai alat promosi karena ....,lebih mahal namun lebih bergengsi,lebih murah dan lebih cepat,hanya cocok untuk perusahaan besar,tidak membutuhkan konten visual,B,
+Modul 01,Keunggulan iklan di media sosial bagi wirausaha adalah ....,tidak memungkinkan komentar konsumen,memperlambat masukan pelanggan,memudahkan memperoleh umpan balik secara langsung,hanya bisa untuk produk industri berat,C,
+Modul 01,Tiga kunci sukses menghadapi transformasi bisnis (disrupsi) adalah ....,"adaptasi, kolaborasi, berbagi","inovasi, imitasi, stagnasi","ekspansi, monopoli, diversifikasi","penundaan, evaluasi, penghematan",A,
+Modul 01,Strategi pemasaran yang menitikberatkan membangun basis pelanggan yang kuat disebut ....,experience digital,customer engagement,relationship marketing,co-creation value,B,
+Modul 01,Pemanfaatan teknologi digital dan IoT antara lain untuk membangun .... dengan konsumen.,pajak,engagement,konflik,hutang,B,
+Modul 01,Contoh penerapan kolaborasi di era digital pada materi adalah kerja sama Blue Bird dengan ....,Grab,Gojek,Tokopedia,Bukalapak,B,
+Modul 01,"Dalam konteks era disruption, salah satu hal penting bagi wirausaha adalah menjadi ....",apatis,disruptive,stagnan,birokratis,B,
+Modul 02,"Entrepreneurship adalah proses menciptakan sesuatu yang berbeda dengan mencurahkan waktu/usaha, menanggung risiko, dan menerima ....",hukuman,penghargaan (uang/kepuasan/kemandirian),kewajiban pajak,status pegawai tetap,B,
+Modul 02,Entrepreneur adalah orang yang menciptakan bisnis baru dengan menghadapi risiko dan ketidakpastian untuk tujuan ....,menghindari pertumbuhan,menghasilkan laba dan pertumbuhan,mengurangi inovasi,menunda keputusan,B,
+Modul 02,Konsep creative destruction (Schumpeter) merujuk pada ....,meniru produk yang sudah ada,menciptakan nilai tambah lewat produk/cara baru,menghancurkan bisnis tanpa pengganti,hanya fokus pada pengurangan biaya,B,
+Modul 02,Badan usaha dengan sekutu aktif dan sekutu pasif adalah ....,firma,koperasi,CV (persekutuan komanditer),yayasan,C,
+Modul 02,"Pada PT, kepemilikan modal direpresentasikan oleh ....",saham,piutang,hibah,tabungan pribadi,A,
+Modul 02,Salah satu ciri firma adalah ....,didirikan tanpa kesepakatan para pihak,persyaratan sangat rumit,perlu kesepakatan para pihak pendiri,hanya boleh didirikan satu orang,C,
+Modul 02,Usaha yang mengambil hasil langsung dari alam (misal pertambangan) adalah usaha ....,perniagaan,ekstraktif,perdagangan,kerajinan,B,
+Modul 02,Kemampuan menawarkan produk/jasa unik yang menjadi solusi kebutuhan/keinginan/harapan konsumen disebut ....,empati,misi,visioner,motivator,A,
+Modul 02,Meluncurkan produk baru dan melakukan ekspansi sebagai langkah perbaikan masa depan mencerminkan kualitas ....,keuletan dan ketahanan,motivasi tinggi,mengembangkan inovasi,pandangan strategik,D,
+Modul 02,Pengetahuan/skill yang bukan termasuk dominan dalam persaingan usaha era digital (sesuai materi) adalah ....,internet of things,internal data,customer analytic,digitalisasi,B,
+Modul 03,Empat kunci memahami potensi diri dalam memulai usaha adalah ....,"skill, interest, satisfaction, habit","modal, utang, pajak, laporan","jaringan, kantor, gudang, karyawan","produksi, distribusi, promosi, harga",A,
+Modul 03,“Skill” paling tepat diartikan sebagai ....,tingkat konsumsi,kemampuan/keahlian yang dimiliki,kekuatan merek,bentuk badan usaha,B,
+Modul 03,Yang bukan cara mengidentifikasi bakat tersembunyi adalah ....,mengikuti tes kepribadian/karakter,mendengarkan masukan orang lain,mencoba hal-hal yang disukai,menunggu bakat ditemukan tanpa mencoba,D,
+Modul 03,Konsep “flow” menggambarkan kondisi ketika seseorang ....,merasa terpaksa mengerjakan sesuatu,tenggelam/terlibat penuh dan menikmati aktivitas,selalu menghindari tantangan,fokus pada hasil instan saja,B,
+Modul 03,Potensi diri yang berkaitan dengan “kerja keras dan kerja cerdas” paling tepat disebut ....,kemampuan dasar,etos kerja,kepribadian,berani mengambil risiko,B,
+Modul 03,Prinsip effectuation Bird in Hand menekankan memulai dari ....,sumber daya yang sudah dimiliki (siapa saya/apa yang saya tahu/siapa yang saya kenal),pinjaman bank besar,prediksi pasar yang sangat akurat,menunggu investor dulu,A,
+Modul 03,Prinsip Affordable Loss berfokus pada ....,laba maksimal yang ditargetkan,pangsa pasar terbesar,batas kerugian yang mampu ditanggung,harga pesaing,C,
+Modul 03,Prinsip Crazy Quilt mengutamakan ....,membangun kemitraan/komitmen dengan pihak lain,bekerja sendirian,menunda kolaborasi,hanya bersaing harga,A,
+Modul 03,Prinsip Lemonade berarti ....,hanya mengikuti rencana awal tanpa perubahan,memanfaatkan kejutan/ketidakpastian sebagai peluang,menghindari kejutan dengan cara apa pun,menolak umpan balik pelanggan,B,
+Modul 03,Prinsip Pilot in the Plane menekankan bahwa masa depan ....,sepenuhnya ditentukan nasib,tidak bisa dipengaruhi manusia,dapat diciptakan dan dikendalikan oleh tindakan wirausaha,bergantung pada peramal,C,
+Modul 04,Bisnis digital adalah bisnis yang ....,hanya memiliki toko fisik,"produk/jasa diproduksi, dipasarkan, dan dijual secara online",tidak membutuhkan pelanggan,tidak menggunakan teknologi,B,
+Modul 04,Salah satu pendorong berkembangnya bisnis digital adalah ....,kebutuhan pelanggan tidak berubah,kemudahan internet dan teknologi digital yang mendorong pertumbuhan startup,biaya pemasaran selalu tinggi,konsumen tidak memakai media sosial,B,
+Modul 04,Tahap pertama dari 5 tahapan kritis memulai usaha adalah ....,meningkatkan pendanaan,mengembangkan rencana bisnis,menemukan ide bisnis yang tepat,mendapatkan pelanggan pertama,C,
+Modul 04,Urutan 5 tahapan kritis memulai usaha yang benar adalah ....,pendanaan → ide → rencana bisnis → pelanggan pertama → sukses/gagal,ide → rencana bisnis → pendanaan → pelanggan pertama → sukses/gagal,ide → pendanaan → rencana bisnis → sukses/gagal → pelanggan pertama,rencana bisnis → ide → pelanggan pertama → pendanaan → sukses/gagal,B,
+Modul 04,Empati dalam identifikasi peluang usaha berarti ....,meniru produk kompetitor,memahami kebutuhan/harapan konsumen dari sudut pandang mereka,fokus pada teknologi semata,hanya mengejar tren viral,B,
+Modul 04,Design thinking paling tepat dipahami sebagai pendekatan ....,berbasis intuisi tanpa data,berorientasi manusia (human-centered) untuk menemukan solusi,hanya untuk desain produk fisik,yang selalu dimulai dari prototyping,B,
+Modul 04,"Dalam design thinking 5 tahap, tahap pertama adalah ....",prototype,empathize,ideate,test,B,
+Modul 04,Tahap “prototype” bertujuan untuk ....,menyusun laporan keuangan final,membuat versi awal/representasi solusi untuk diuji,menentukan struktur organisasi permanen,menghindari masukan pengguna,B,
+Modul 04,Tahap setelah “define” dalam design thinking adalah ....,ideate,empathize,test,scale-up,A,
+Modul 04,Manfaat utama menyusun rencana bisnis pada tahap awal adalah ....,mengganti kebutuhan pelanggan,"memetakan arah usaha, strategi, dan kebutuhan sumber daya",menghilangkan risiko sepenuhnya,menunda validasi pasar,B,
+Modul 05,Konsumen dapat berupa ....,hanya individu,hanya organisasi,individu maupun organisasi yang menggunakan/membeli produk/jasa,hanya pemerintah,C,
+Modul 05,Contoh konsumen organisasi adalah ....,siswa membeli buku tulis,perusahaan membeli software untuk operasional,seseorang membeli kopi,keluarga membeli tiket liburan,B,
+Modul 05,Tantangan utama memahami konsumen digital adalah memahami ....,"siapa pelanggan, mengapa mereka membeli, dan bagaimana prosesnya berubah",hanya nama kompetitor utama,hanya harga produk pesaing,hanya lokasi gudang perusahaan,A,
+Modul 05,Yang bukan karakteristik konsumen digital (menurut materi) adalah ....,cerdas,aktif,pasif,suka bersosialisasi,C,
+Modul 05,Segmentasi pasar berdasarkan wilayah tempat tinggal pelanggan disebut segmentasi ....,geografis,demografis,psikografis,perilaku,A,
+Modul 05,Tujuan segmentasi pasar bagi wirausaha adalah untuk ....,membuat semua pelanggan diperlakukan sama,memahami kelompok pelanggan yang berbeda agar strategi lebih tepat,menghapus kebutuhan riset pasar,menambah biaya promosi,B,
+Modul 05,"Setelah menentukan segmen, langkah berikutnya yang tepat adalah ....",memilih target pasar yang akan dilayani,langsung membuat PT,menetapkan dividen,menghindari validasi produk,A,
+Modul 05,"Value Proposition Canvas terdiri dari dua bagian besar, yaitu ....",customer profile dan value map,cost structure dan revenue streams,key activities dan key resources,channels dan customer relationships,A,
+Modul 05,“Customer jobs” pada VPC adalah ....,daftar karyawan perusahaan,pekerjaan/tujuan yang ingin diselesaikan pelanggan,strategi pembiayaan usaha,aktivitas promosi internal,B,
+Modul 05,“Pain relievers” pada VPC adalah ....,cara produk mengurangi hambatan/keluhan (pains) pelanggan,cara menambah biaya produksi,cara membuat pelanggan pindah merek,cara menghilangkan segmentasi pasar,A,
+Modul 06,Model bisnis menjelaskan cara organisasi ....,mencetak sertifikat legalitas,"menciptakan, menyampaikan, dan menangkap nilai",menutup akses pasar,menghapus kebutuhan pelanggan,B,
+Modul 06,Salah satu fungsi model bisnis adalah membantu organisasi untuk ....,mendeskripsikan dan menilai model bisnis,mengantisipasi perubahan,merancang perbaikan/transformasi,menghapus semua kompetitor secara instan,D,
+Modul 06,"Pada Business Model Canvas, blok “Customer Segments” menjelaskan ....",biaya operasional,kelompok pelanggan yang dilayani,struktur organisasi,metode pencatatan akuntansi,B,
+Modul 06,Blok yang menjelaskan nilai/manfaat utama yang ditawarkan kepada pelanggan adalah ....,Value Propositions,Key Resources,Channels,Cost Structure,A,
+Modul 06,“Revenue Streams” paling tepat berarti ....,sumber arus pendapatan dari pelanggan,daftar vendor pemasok,kegiatan utama produksi,aset tidak berwujud,A,
+Modul 06,“Key Partnerships” mengacu pada ....,jaringan mitra/pemasok untuk menjalankan model bisnis,daftar pesaing,daftar pelanggan potensial,target penjualan harian,A,
+Modul 06,Lean Canvas umumnya digunakan untuk ....,perusahaan mapan yang stabil puluhan tahun,startup/produk baru yang perlu validasi cepat,laporan audit pajak,perencanaan pensiun karyawan,B,
+Modul 06,"Dalam Lean Canvas, blok “Problem” berisi ....",masalah utama pelanggan yang ingin diselesaikan,daftar aset perusahaan,daftar dividen pemegang saham,SOP pengarsipan,A,
+Modul 06,Perbedaan umum Lean Canvas dibanding BMC adalah Lean Canvas lebih menekankan pada ....,masalah–solusi–metrik kunci,pembagian dividen,struktur notaris,akta pendirian,A,
+Modul 06,Model bisnis yang baik perlu dapat “diceritakan” karena ....,model bisnis adalah narasi bagaimana nilai diciptakan & diterima pelanggan,model bisnis hanya untuk hiburan,model bisnis selalu sama untuk semua industri,model bisnis tidak perlu diuji,A,
+Modul 07,Blue Ocean Strategy bertujuan untuk ....,bersaing ketat di pasar yang sama,menciptakan ruang pasar yang belum diperebutkan dan membuat kompetisi tidak relevan,menurunkan kualitas untuk menekan biaya,memaksimalkan perang harga,B,
+Modul 07,“Red ocean” paling tepat menggambarkan kondisi ....,pasar baru tanpa pesaing,persaingan berdarah di pasar yang sudah ada,pasar tanpa permintaan,pasar yang tidak membutuhkan inovasi,B,
+Modul 07,“Value innovation” dalam BOS berarti ....,diferensiasi saja,biaya rendah saja,diferensiasi dan biaya rendah secara bersamaan,sekadar promosi besar-besaran,C,
+Modul 07,Yang bukan langkah umum penyusunan BOS adalah ....,membuat strategy canvas,menerapkan kerangka kerja 4 langkah (eliminate–reduce–raise–create),mengidentifikasi manfaat penting bagi pelanggan,menyalin strategi kompetitor tanpa perubahan,D,
+Modul 07,Strategy canvas digunakan untuk ....,menyusun akta pendirian,memvisualkan faktor persaingan dan kurva nilai perusahaan vs pesaing,menghitung pajak,menghapus target pasar,B,
+Modul 07,Di bawah ini yang bukan bagian dari 4 action framework adalah ....,eliminate,reduce,maintain,create,C,
+Modul 07,MVP (Minimum Viable Product) adalah ....,produk final yang sempurna,produk versi minimal untuk menguji asumsi dengan pelanggan,produk yang tidak boleh diuji ke pengguna,produk yang dibuat setelah perusahaan IPO,B,
+Modul 07,MVP tipe “Wizard of Oz” berarti ....,membuat prototype kertas saja,"tampak seperti sistem otomatis, padahal di belakang layar banyak proses manual",produk dijalankan sepenuhnya oleh pelanggan,hanya berupa iklan televisi,B,
+Modul 07,Product-Market Fit (PMF) terjadi ketika ....,perusahaan punya banyak karyawan,pasar benar-benar menginginkan produk (market loves product),produk sudah punya logo menarik,harga selalu paling murah,B,
+Modul 07,Yang bukan contoh indikator uji PMF adalah ....,produk benar-benar menyelesaikan masalah pelanggan,pelanggan menerima harga yang ditawarkan,pelanggan bersedia merekomendasikan produk,pelanggan menolak memberi testimoni apa pun meskipun puas,D,
+Modul 08,Shared leadership adalah ....,kepemimpinan yang hanya boleh dilakukan CEO,"peran pemimpin dibagi/berbagi di antara anggota kelompok, tidak terpusat pada satu orang",kepemimpinan tanpa tujuan,kepemimpinan yang selalu otoriter,B,
+Modul 08,Salah satu karakter penting digital leadership adalah ....,fleksibilitas dalam menghadapi perubahan,menolak tantangan,menutup komunikasi lintas tim,menghindari kolaborasi,A,
+Modul 08,Kepemimpinan transaksional biasanya menekankan ....,inspirasi visi & transformasi nilai,pertukaran (reward–punishment) berbasis kinerja,kepemimpinan tanpa aturan,pembagian kepemimpinan ke semua orang tanpa koordinasi,B,
+Modul 08,Urutan tahapan pengembangan tim yang umum adalah ....,storming → forming → norming → performing → adjourning,forming → storming → norming → performing → adjourning,forming → norming → storming → adjourning → performing,performing → forming → storming → norming → adjourning,B,
+Modul 08,"Pada tahap “storming”, yang sering terjadi adalah ....",tim bubar permanen,konflik/pergesekan karena perbedaan peran dan tujuan,kinerja puncak stabil,tidak ada interaksi sama sekali,B,
+Modul 08,Job description (uraian jabatan) adalah ....,laporan keuangan perusahaan,uraian tanggung jawab dan aktivitas personil dalam organisasi,daftar merek perusahaan,strategi pricing,B,
+Modul 08,Langkah awal menyusun job description adalah ....,finalisasi,analisis jabatan,menambahkan baris tanda tangan,menambahkan penafian,B,
+Modul 08,Salah satu elemen penting dalam organisasi untuk membangun tim efektif adalah ....,founders,mesin pencari,tagline iklan,pajak pertambahan nilai,A,
+Modul 08,"Yang termasuk kesalahan pembentukan tim, kecuali ....",menempatkan orang yang tidak memenuhi syarat,menerapkan filosofi “sebuah tim anggotanya lebih dari satu”,berasumsi dapat mengadopsi kesuksesan industri lain,rencana yang tidak jelas,B,
+Modul 08,Pimpinan perusahaan yang dipilih pemegang saham untuk mewakili kepentingan mereka disebut ....,founders,board of directors,advisors,key employees,B,
+Modul 09,Kemampuan konsumen untuk mengenali atau mengingat kembali suatu merek disebut ....,brand awareness,brand association,perceived quality,brand loyalty,A,
+Modul 09,Brand loyalty adalah ....,persepsi kualitas produk,kesetiaan konsumen pada merek hingga tidak mudah beralih,kemampuan mengingat merek,nama merek dagang,B,
+Modul 09,Perceived quality adalah ....,persepsi konsumen terhadap kualitas/keunggulan produk yang menjadi nilai bersaing,jumlah iklan yang ditayangkan,tingkat diskon produk,jumlah karyawan perusahaan,A,
+Modul 09,AIDA adalah konsep komunikasi pemasaran yang terdiri dari ....,Action–Interest–Desire–Awareness,Awareness–Interest–Desire–Action,Awareness–Identity–Design–Action,Attention–Idea–Deal–Action,B,
+Modul 09,Tahap AIDA yang menunjukkan tindakan nyata konsumen membeli produk/jasa adalah ....,awareness,interest,desire,action,D,
+Modul 09,Strategi “pull” dalam pemasaran digital berarti ....,konsumen mencari & mengambil informasi langsung lewat situs/mesin pencari,perusahaan mengirim SMS promosi tanpa diminta,promosi lewat telepon ke semua orang,iklan yang memaksa tampil berulang,A,
+Modul 09,Strategi “push” dalam pemasaran digital berarti ....,mengandalkan mesin pencari saja,mengirim informasi lewat email/SMS/MMS/ponsel secara aktif,hanya menunggu konsumen datang,menutup komunikasi merek,B,
+Modul 09,Yang bukan komponen rencana penjualan sederhana adalah ....,segmen pasar yang dituju,sistem distribusi (agen/jual langsung),warna logo merek favorit pemilik,harga produk,C,
+Modul 09,Strategi cakupan pasar di mana perusahaan beroperasi pada beberapa segmen dan mendesain penawaran berbeda untuk tiap segmen disebut pemasaran ....,serba sama,serbaneka,terpusat,terkonsentrasi,B,
+Modul 09,Strategi positioning dengan memperkuat karyawan melalui pelatihan dan merekrut orang terbaik merupakan diferensiasi ....,jasa,personil,citra,produk,B,
+
+</script>
+
+<script>
+// =====================
+// KONFIGURASI GURU
+// =====================
+const QUIZ_TITLE = "Kewirausahaan di Era Digital";
+const SHEETS_WEBAPP_URL = "PASTE_WEB_APP_URL_DI_SINI"; // <-- paste URL Web App dari Apps Script (lihat README). Jika dibiarkan, rekap tidak aktif.
+
+// =====================
+// CSV Parser (quoted safe)
+// =====================
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, "").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+  const rows=[]; let i=0, field="", row=[], inQ=false;
+  while(i<text.length){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){ field+='"'; i+=2; continue; } inQ=false; i++; continue; }
+      field+=c; i++; continue;
+    } else {
+      if(c==='"'){ inQ=true; i++; continue; }
+      if(c===','){ row.push(field); field=""; i++; continue; }
+      if(c==='\n'){ row.push(field); field=""; if(row.some(x=>x!=="")) rows.push(row); row=[]; i++; continue; }
+      field+=c; i++; continue;
+    }
+  }
+  row.push(field); if(row.some(x=>x!=="")) rows.push(row);
+  if(!rows.length) return [];
+  const headers = rows[0].map(h=>(h||"").trim());
+  const idx = (n)=>headers.findIndex(h=>h.toLowerCase()===n.toLowerCase());
+  const iM=idx("module"), iQ=idx("question"), iA=idx("A"), iB=idx("B"), iC=idx("C"), iD=idx("D"), iAns=idx("answer"), iExp=idx("explanation");
+  const get=(r,j)=>(j>=0&&j<r.length)?String(r[j]??"").trim():"";
+  return rows.slice(1).filter(r=>r.length>1).map(r=>({
+    module:get(r,iM) || "Tanpa Modul",
+    question:get(r,iQ),
+    A:get(r,iA), B:get(r,iB), C:get(r,iC), D:get(r,iD),
+    answer:get(r,iAns).toUpperCase(),
+    explanation:get(r,iExp)
+  })).filter(q=>q.question);
+}
+
+// =====================
+// Random (seeded) per mahasiswa
+// =====================
+function xmur3(str){
+  for(var i=0,h=1779033703^str.length;i<str.length;i++){
+    h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19;
+  }
+  return function(){
+    h=Math.imul(h^h>>>16,2246822507);
+    h=Math.imul(h^h>>>13,3266489909);
+    return (h^h>>>16)>>>0;
+  }
+}
+function mulberry32(a){
+  return function(){
+    var t=a+=0x6D2B79F5;
+    t=Math.imul(t^t>>>15,t|1);
+    t^=t+Math.imul(t^t>>>7,t|61);
+    return ((t^t>>>14)>>>0)/4294967296;
+  }
+}
+function seededShuffle(arr, seedStr){
+  const seed = xmur3(seedStr)();
+  const rand = mulberry32(seed);
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(rand()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// =====================
+// State
+// =====================
+let BANK = parseCSV(document.getElementById("embeddedCsv").textContent);
+let MODULES = Array.from(new Set(BANK.map(q=>q.module))).sort();
+
+let SETTINGS = {
+  module: "__ALL__",
+  totalQuestions: 10,
+  durationSeconds: 90*60,
+  showExplanation: true,
+  shuffleOptions: false
+};
+
+let USER = { name:"", nim:"" };
+let QUESTIONS = [];
+let iPos = 0;
+let selected = {}; // idx->"A"/"B"/"C"/"D"
+let startedISO = "";
+let attemptId = "";
+let timerId=null;
+let timeLeft=0;
+let submitted=false;
+
+// =====================
+function fmtTime(sec){
+  const m=Math.floor(sec/60), s=sec%60;
+  return m+":"+(s<10?"0":"")+s;
+}
+function esc(str){ return (str||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m])); }
+
+function populateModules(){
+  const sel=document.getElementById("moduleSelect");
+  sel.innerHTML="";
+  const all=document.createElement("option"); all.value="__ALL__"; all.textContent="Semua Modul (gabungan)";
+  sel.appendChild(all);
+  MODULES.forEach(m=>{
+    const o=document.createElement("option");
+    o.value=m; o.textContent=m;
+    sel.appendChild(o);
+  });
+  document.getElementById("bankInfo").innerText = `Bank soal: ${BANK.length} soal • ${MODULES.length} modul.`;
+}
+populateModules();
+
+// =====================
+// CBT Mode: no back button, no nav
+// =====================
+function renderQuestion(){
+  const q = QUESTIONS[iPos];
+  document.getElementById("qMeta").innerText = `${q.module} • Soal ${iPos+1} dari ${QUESTIONS.length}`;
+  document.getElementById("qText").innerText = q.question;
+  document.getElementById("posLine").innerText = `${iPos+1}/${QUESTIONS.length}`;
+  document.getElementById("modLine").innerText = (SETTINGS.module==="__ALL__" ? "Semua Modul" : SETTINGS.module);
+
+  const optsEl=document.getElementById("opts");
+  optsEl.innerHTML="";
+
+  let opts=[{k:"A",t:q.A},{k:"B",t:q.B},{k:"C",t:q.C},{k:"D",t:q.D}];
+  if(SETTINGS.shuffleOptions){
+    // shuffle options but keep answer key mapping by key (ANBK biasanya tidak acak opsi; ini opsional)
+    opts = seededShuffle(opts, attemptId + "|opts|" + (iPos+1));
+  }
+
+  opts.forEach(o=>{
+    const div=document.createElement("div");
+    div.className="opt"+(selected[iPos]===o.k ? " selected" : "");
+    div.onclick=()=>{
+      if(submitted) return;
+      selected[iPos]=o.k;
+      document.getElementById("nextBtn").disabled = false;
+      document.getElementById("finishBtn").disabled = false;
+      renderQuestion();
+    };
+    div.innerHTML = `<div class="key">${o.k}</div><div>${esc(o.t)}</div>`;
+    optsEl.appendChild(div);
+  });
+
+  // Next / Finish visibility
+  const isLast = (iPos === QUESTIONS.length-1);
+  document.getElementById("nextBtn").style.display = isLast ? "none" : "inline-block";
+  document.getElementById("finishBtn").style.display = isLast ? "inline-block" : "none";
+
+  // CBT: only allow next when current answered
+  const answered = !!selected[iPos];
+  document.getElementById("nextBtn").disabled = !answered;
+  document.getElementById("finishBtn").disabled = !answered;
+}
+
+// =====================
+function startTimer(){
+  document.getElementById("timer").innerText = fmtTime(timeLeft);
+  if(timerId) clearInterval(timerId);
+  timerId=setInterval(()=>{
+    if(submitted) return;
+    timeLeft--;
+    document.getElementById("timer").innerText = fmtTime(Math.max(timeLeft,0));
+    if(timeLeft<=0) submitQuiz(true);
+  },1000);
+}
+
+function pickQuestions(){
+  const sel = SETTINGS.module;
+  let pool = (sel==="__ALL__") ? BANK.slice() : BANK.filter(q=>q.module===sel);
+
+  // Seed per mahasiswa + modul + tanggal (biar beda antar mahasiswa, tapi konsisten sehari itu)
+  const dateKey = new Date().toISOString().slice(0,10);
+  const seedStr = `${USER.nim}|${sel}|${dateKey}|${QUIZ_TITLE}`;
+
+  pool = seededShuffle(pool, seedStr);
+  return pool.slice(0, Math.min(SETTINGS.totalQuestions, pool.length));
+}
+
+// =====================
+async function sendToSheets(payload){
+  if(!SHEETS_WEBAPP_URL || SHEETS_WEBAPP_URL.includes("PASTE_WEB_APP_URL")) return {skipped:true};
+
+  try{
+    const res = await fetch(SHEETS_WEBAPP_URL, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(payload)
+    });
+    const txt = await res.text();
+    return {ok:true, response:txt};
+  }catch(e){
+    return {ok:false, error:String(e)};
+  }
+}
+
+function calcScore(){
+  let score=0;
+  const detail = QUESTIONS.map((q,idx)=>{
+    const pick = selected[idx] || "";
+    const correct = (q.answer||"").toUpperCase();
+    const ok = pick && correct && pick===correct;
+    if(ok) score++;
+    return {
+      no: idx+1,
+      module: q.module,
+      question: q.question,
+      pick,
+      correct,
+      explanation: q.explanation || ""
+    };
+  });
+  return {score, total: QUESTIONS.length, percent: Math.round((score/QUESTIONS.length)*100), detail};
+}
+
+async function submitQuiz(auto=false){
+  if(submitted) return;
+  submitted=true;
+  if(timerId) clearInterval(timerId);
+
+  const endedISO = new Date().toISOString();
+  const durationUsed = SETTINGS.durationSeconds - timeLeft;
+
+  const {score,total,percent,detail} = calcScore();
+
+  document.getElementById("statusLine").innerText = auto ? "Waktu habis — kuis diselesaikan otomatis." : "Kuis selesai.";
+  const resEl = document.getElementById("result");
+
+  const payload = {
+    quiz: QUIZ_TITLE,
+    module: (SETTINGS.module==="__ALL__" ? "Semua Modul" : SETTINGS.module),
+    name: USER.name,
+    nim: USER.nim,
+    score, total, percent,
+    durationSeconds: durationUsed,
+    startISO: startedISO,
+    endISO: endedISO,
+    attemptId,
+    detail
+  };
+
+  const send = await sendToSheets(payload);
+
+  const sendMsg = (!SHEETS_WEBAPP_URL || SHEETS_WEBAPP_URL.includes("PASTE_WEB_APP_URL"))
+    ? `<div class="warn">Rekap Google Sheet belum diaktifkan (URL Web App belum diisi).</div>`
+    : (send.ok || send.skipped)
+      ? `<div class="ok">Nilai dikirim ke Google Sheet ✅</div>`
+      : `<div class="bad">Gagal kirim ke Google Sheet ❌ (${esc(send.error||"")})</div>`;
+
+  const reviewHtml = SETTINGS.showExplanation ? `
+    <details open>
+      <summary><b>Review Jawaban & Pembahasan</b></summary>
+      ${detail.map(d=>{
+        const cls = (d.pick===d.correct) ? "ok" : "bad";
+        const pickShow = d.pick ? d.pick : "(kosong)";
+        const expHtml = d.explanation ? `<div class="meta"><b>Pembahasan:</b> ${esc(d.explanation)}</div>` : "";
+        return `
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+            <div class="meta">${esc(d.module)} • Soal ${d.no}</div>
+            <div><b>${esc(d.question)}</b></div>
+            <div class="${cls}">Jawaban kamu: <b>${esc(pickShow)}</b> • Kunci: <b>${esc(d.correct||"-")}</b></div>
+            ${expHtml}
+          </div>
+        `;
+      }).join("")}
+    </details>
+  ` : "";
+
+  resEl.innerHTML = `
+    <div class="card" style="margin-top:12px">
+      <h3>Nilai: ${score}/${total} (${percent}%)</h3>
+      ${sendMsg}
+      <div class="meta">AttemptId: <b>${esc(attemptId)}</b></div>
+      ${reviewHtml}
+      <div class="row" style="margin-top:12px">
+        <button class="btn" onclick="location.reload()">Mulai Lagi</button>
+      </div>
+    </div>
+  `;
+
+  // Disable navigation
+  document.getElementById("nextBtn").disabled = true;
+  document.getElementById("finishBtn").disabled = true;
+}
+
+// =====================
+// Start flow
+// =====================
+document.getElementById("startBtn").onclick = ()=>{
+  const name = (document.getElementById("nameInput").value||"").trim();
+  const nim  = (document.getElementById("nimInput").value||"").trim();
+  if(!name || !nim){
+    alert("Nama dan NIM wajib diisi.");
+    return;
+  }
+  USER = {name, nim};
+
+  SETTINGS.module = document.getElementById("moduleSelect").value;
+  SETTINGS.totalQuestions = Math.max(1, parseInt(document.getElementById("countInput").value||"10",10));
+  SETTINGS.durationSeconds = Math.max(60, parseInt(document.getElementById("minutesInput").value||"90",10)*60);
+  SETTINGS.showExplanation = document.getElementById("showExp").checked;
+  SETTINGS.shuffleOptions = document.getElementById("shuffleO").checked;
+
+  // attempt id
+  startedISO = new Date().toISOString();
+  attemptId = `${nim}|${SETTINGS.module}|${startedISO}`;
+
+  QUESTIONS = pickQuestions();
+  if(!QUESTIONS.length){
+    alert("Soal tidak ditemukan untuk pilihan modul ini.");
+    return;
+  }
+
+  // UI switch
+  document.getElementById("setup").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  document.getElementById("whoLine").innerText = `${USER.name} (${USER.nim})`;
+
+  selected = {};
+  iPos = 0;
+  submitted = false;
+  timeLeft = SETTINGS.durationSeconds;
+  document.getElementById("result").innerHTML = "";
+
+  renderQuestion();
+  startTimer();
+};
+
+document.getElementById("nextBtn").onclick = ()=>{
+  // CBT: cannot go back, so we only increment
+  if(iPos < QUESTIONS.length-1) {
+    iPos++;
+    renderQuestion();
+  }
+};
+document.getElementById("finishBtn").onclick = ()=>submitQuiz(false);
+
+document.getElementById("quitBtn").onclick = ()=>{
+  if(confirm("Keluar? Jawaban tidak dikirim.")) location.reload();
+};
+
+// show default duration label
+document.getElementById("durLabel").innerText = fmtTime(parseInt(document.getElementById("minutesInput").value||"90",10)*60);
+document.getElementById("minutesInput").addEventListener("input", ()=>{
+  const m = Math.max(1, parseInt(document.getElementById("minutesInput").value||"90",10));
+  document.getElementById("durLabel").innerText = fmtTime(m*60);
+});
+</script>
+</body>
+</html>
